@@ -19,42 +19,57 @@ logo and the colors that complement it.
 
 | Item | Rule |
 | --- | --- |
-| File | `public/logo.svg` (PNG fallback `public/logo.png`, at least 512 px) |
+| Logo | "The Bakery Shop · Fresh & Delicious · Est. 2022", round badge with a croissant |
+| File | `public/logo.svg` (traced vector, 617 × 497 viewBox scale); PNG fallback `public/logo.png` |
 | Header placement | Top left, 40 px tall on mobile, 48 px on tablet and desktop |
 | Clear space | At least half the logo's height on every side |
 | Favicon / app icon | Square crop of the logo mark, 32 px and 192 px |
 | Empty and loading states | Logo mark at 30% opacity above the message |
-| Alt text | "<Bakery name> logo" |
+| Alt text | "The Bakery Shop logo" |
 
-The logo is never stretched, recolored or placed on a busy background. On the
-dark header variant use the light (reversed) version of the logo.
-
-> **Logo file still needed.** No logo exists in the repository yet. When it
-> is added at `public/logo.svg`, sample its main color and replace the
-> `--brand-primary` value below; the other tokens are chosen to complement it.
+The logo is never stretched, recolored or placed on a busy background. It
+sits on a light surface (`--surface` or white); the header is light so the
+full-color logo always reads well. The dark brand color is used for the
+header's bottom border and title text instead of a dark header fill.
 
 ### 2.2 Color tokens
 
-The palette is built around the logo's main color (assumed here to be a warm
-crust brown) plus its complementary and analogous tones.
+All brand colors are sampled from the logo. The accent is the complement of
+the croissant orange (hue ≈ 22° → ≈ 200°), so it stands out against the
+browns without clashing.
 
-| Token | Default | Role |
-| --- | --- | --- |
-| `--brand-primary` | `#8B4A1F` (crust brown, from logo) | Header, primary buttons, active tab |
-| `--brand-primary-dark` | `#6B3614` | Pressed state, header text on light |
-| `--brand-secondary` | `#E8A13A` (golden honey, analogous) | Highlights, "today" markers |
-| `--brand-accent` | `#2F7F8C` (teal, complementary to brown) | Links, secondary buttons, focus ring |
-| `--surface` | `#FFF8EF` (flour cream) | Page background |
-| `--surface-card` | `#FFFFFF` | Cards |
-| `--ink` | `#2B1A10` | Body text |
-| `--ink-muted` | `#6E5A4C` | Labels, captions |
-| `--good` | `#2E8540` | Up vs. last period |
-| `--bad` | `#C4402F` | Down vs. last period, stock-out |
+| Token | Value | Source in logo | Role |
+| --- | --- | --- | --- |
+| `--brand-espresso` | `#442A16` | "Shop", "The", outer ring | Header title, pressed buttons, headings |
+| `--brand-primary` | `#744922` | Inner ring, shadow of "Bakery" | Primary buttons, active tab |
+| `--brand-caramel` | `#B47D4D` | Gradient of "Bakery", thin ring | Secondary chart series, dividers |
+| `--brand-croissant` | `#CB7641` | Croissant crust | Highlights, "now" hour bar, first chart series |
+| `--brand-butter` | `#E8D9CA` | Croissant highlights, text shadow | Chips, selected rows, skeletons |
+| `--surface` | `#FBF7F0` | Logo's cream background | Page background |
+| `--surface-card` | `#FFFFFF` | — | Cards |
+| `--brand-accent` | `#2A6F8A` | Complement of croissant | Links, secondary buttons, focus ring |
+| `--ink` | `#2B1A10` | Darkened espresso | Body text |
+| `--ink-muted` | `#7A5A40` | Lightened brown | Labels, captions |
+| `--good` | `#23723A` | — | Up vs. last period |
+| `--bad` | `#C4402F` | — | Down vs. last period, stock-out |
+
+Checked contrast (WCAG AA needs 4.5:1 for text):
+
+| Pair | Ratio |
+| --- | --- |
+| White on `--brand-primary` | 7.7 : 1 |
+| White on `--brand-espresso` | 13.2 : 1 |
+| White on `--brand-accent` | 5.6 : 1 |
+| `--brand-accent` on `--surface` | 5.3 : 1 |
+| `--ink-muted` on `--surface` | 5.9 : 1 |
+| `--ink` on `--surface` | 15.6 : 1 |
+| White on `--brand-croissant` | 3.4 : 1 (fails for text: use for fills only) |
 
 Rules:
 
-- Text on `--brand-primary` is white; contrast must be at least 4.5:1 (WCAG AA).
-- Charts use `--brand-primary`, `--brand-secondary`, `--brand-accent` in that
+- Text on `--brand-primary` is white. `--brand-croissant` and
+  `--brand-caramel` are fills and chart colors only, never behind small text.
+- Charts use `--brand-croissant`, `--brand-primary`, `--brand-accent`, `--brand-caramel` in that
   fixed order, then neutral greys. A product always keeps the same color.
 - Up/down is never shown by color alone: pair it with an arrow and a sign.
 
@@ -69,7 +84,7 @@ One column, in this order:
    Each card shows the value, the change vs. the same day last week, and a
    small sparkline.
 3. **Sales by hour**: bar chart, 6 am to 8 pm, the current hour highlighted
-   with `--brand-secondary`.
+   with `--brand-croissant` (other hours in `--brand-caramel`).
 4. **Top 5 products**: horizontal bars with name, units and revenue.
 5. **Sales by category**: Bread, Pastry, Cakes, Drinks, Other, as a ranked bar
    list (not a pie).
@@ -102,7 +117,7 @@ side by side.
 
 Primary buttons use `--brand-primary` with white text; secondary buttons use
 a 2 px `--brand-accent` outline. Every button has a visible focus ring
-(3 px `--brand-accent`) and a pressed state (`--brand-primary-dark`).
+(3 px `--brand-accent`) and a pressed state (`--brand-espresso`).
 
 ### 4.2 Bottom action bar and overlapping chat bars
 
