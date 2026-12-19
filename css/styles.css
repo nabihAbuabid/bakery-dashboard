@@ -1,0 +1,484 @@
+/* The Bakery Shop — Sales Dashboard
+ * Every color comes from the tokens below (spec.md, section 2.2).
+ */
+:root {
+  --brand-espresso: #442A16;
+  --brand-primary: #744922;
+  --brand-caramel: #B47D4D;
+  --brand-croissant: #CB7641;
+  --brand-butter: #E8D9CA;
+  --surface: #FBF7F0;
+  --surface-card: #FFFFFF;
+  --brand-accent: #2A6F8A;
+  --ink: #2B1A10;
+  --ink-muted: #7A5A40;
+  --good: #23723A;
+  --bad: #C4402F;
+
+  /* Extra space for a host app's bar pinned to the bottom (spec 4.2). */
+  --overlay-offset: 0px;
+  --bar-height: 88px;
+  --radius: 16px;
+  --gap: 12px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--surface);
+  overflow-x: hidden;
+}
+
+h1, h2, h3 { margin: 0; line-height: 1.2; }
+img, svg { display: block; max-width: 100%; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Header ---------- */
+.site-header {
+  background: var(--surface-card);
+  border-bottom: 3px solid var(--brand-espresso);
+  padding: 12px 16px;
+  padding-top: max(12px, env(safe-area-inset-top));
+}
+
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--brand-espresso);
+  text-decoration: none;
+  min-height: 48px;
+  border-radius: 8px;
+}
+
+.brand-logo { height: 40px; width: auto; flex: none; }
+
+.brand-text { display: flex; flex-direction: column; }
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--brand-espresso);
+}
+.brand-sub { font-size: 0.85rem; color: var(--ink-muted); }
+
+.date-picker { flex: none; }
+.date-picker input {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--brand-espresso);
+  background: var(--surface);
+  border: 2px solid var(--brand-butter);
+  border-radius: 12px;
+}
+.date-picker input:hover { border-color: var(--brand-caramel); }
+
+/* ---------- Content ---------- */
+.content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+  /* Room for the action bar plus any host overlay, so the last card shows. */
+  padding-bottom: calc(var(--bar-height) + var(--overlay-offset) + env(safe-area-inset-bottom) + 24px);
+}
+
+.day-label {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--brand-espresso);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+}
+
+.card {
+  background: var(--surface-card);
+  border: 1px solid var(--brand-butter);
+  border-radius: var(--radius);
+  padding: 16px;
+  min-width: 0;
+}
+
+.card-head { margin-bottom: 12px; }
+.card-head h2 {
+  font-size: 1.1rem;
+  color: var(--brand-espresso);
+}
+.card-note {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+}
+
+/* ---------- KPIs ---------- */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.kpi { display: flex; flex-direction: column; gap: 2px; padding: 14px; }
+.kpi-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.kpi-value {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--brand-espresso);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.kpi-change {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-change.up { color: var(--good); }
+.kpi-change.down { color: var(--bad); }
+.kpi-change.flat { color: var(--ink-muted); }
+.kpi-compare { font-weight: 400; color: var(--ink-muted); }
+
+.spark { width: 100%; height: 28px; margin-top: 8px; }
+.spark-line { fill: none; stroke: var(--brand-croissant); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.spark-area { fill: var(--brand-butter); opacity: 0.6; }
+
+/* ---------- Sales by hour ---------- */
+.hours-chart {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 4px;
+  align-items: end;
+  height: 200px;
+}
+
+.hour {
+  display: grid;
+  grid-template-rows: 18px 1fr 20px;
+  height: 100%;
+  min-width: 0;
+  text-align: center;
+}
+.hour-value, .hour-label { display: flex; justify-content: center; }
+.hour-value {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--brand-espresso);
+  white-space: nowrap;
+  overflow: visible;
+  font-variant-numeric: tabular-nums;
+}
+.hour-track { display: flex; align-items: flex-end; min-height: 0; }
+.hour-bar {
+  width: 100%;
+  background: var(--brand-caramel);
+  border-radius: 4px 4px 0 0;
+  min-height: 2px;
+  transition: height 300ms ease;
+}
+.hour.now .hour-bar { background: var(--brand-croissant); box-shadow: inset 0 0 0 2px var(--brand-espresso); }
+.hour-label {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  padding-top: 4px;
+  white-space: nowrap;
+}
+.hour.now .hour-label { color: var(--brand-espresso); font-weight: 700; }
+
+/* In a narrow chart card show every other hour label, and keep the value labels
+   from colliding with their neighbours. */
+.span-hours { container-type: inline-size; }
+@container (max-width: 479px) {
+  .hour-label.odd { visibility: hidden; }
+  .hour:not(.busiest) .hour-value { visibility: hidden; }
+}
+
+/* ---------- Bar lists (top products, categories) ---------- */
+.bar-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.bar-row { display: grid; gap: 6px; }
+.bar-text {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.bar-name { font-weight: 600; color: var(--ink); }
+.bar-rank { color: var(--ink-muted); margin-right: 6px; font-variant-numeric: tabular-nums; }
+.bar-detail { font-size: 0.9rem; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.bar-track { height: 12px; background: var(--surface); border-radius: 6px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 6px; transition: width 300ms ease; }
+.bar-fill.s1 { background: var(--brand-croissant); }
+.bar-fill.s2 { background: var(--brand-primary); }
+.bar-fill.s3 { background: var(--brand-accent); }
+.bar-fill.s4 { background: var(--brand-caramel); }
+.bar-fill.neutral { background: var(--ink-muted); }
+.bar-fill.category { background: var(--brand-primary); }
+
+/* ---------- Low stock ---------- */
+.stock-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.stock-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-height: 48px;
+  padding: 10px 12px;
+  border-left: 4px solid var(--bad);
+  background: var(--surface);
+  border-radius: 8px;
+}
+.stock-name { font-weight: 600; }
+.stock-qty strong { color: var(--bad); }
+.stock-reorder { font-size: 0.85rem; color: var(--ink-muted); }
+.stock-ok { color: var(--good); font-weight: 600; }
+
+.footnote {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+/* ---------- Loading, empty and error states ---------- */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-card);
+}
+.skeleton::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, var(--brand-butter), transparent);
+  opacity: 0.6;
+  transform: translateX(-100%);
+  animation: shimmer 1.2s infinite;
+}
+@keyframes shimmer { to { transform: translateX(100%); } }
+.kpi-skel { height: 132px; }
+.chart-skel { height: 260px; }
+#state-loading { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#state-loading .chart-skel { grid-column: 1 / -1; }
+
+.state-card {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 16px;
+}
+.state-logo { width: 160px; height: auto; opacity: 0.3; margin-bottom: 8px; }
+.state-card h2 { font-size: 1.2rem; color: var(--brand-espresso); }
+.state-card p { margin: 0 0 8px; color: var(--ink-muted); }
+.state-card .btn { width: 100%; max-width: 320px; }
+
+[hidden] { display: none !important; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 20px;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: var(--radius);
+  border: 2px solid transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  white-space: nowrap;
+}
+.btn .icon {
+  width: 22px; height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.btn-primary {
+  min-height: 56px;
+  font-size: 1.125rem;
+  background: var(--brand-primary);
+  color: var(--surface-card);
+}
+.btn-primary:hover { background: var(--brand-espresso); }
+.btn-primary:active { background: var(--brand-espresso); }
+
+.btn-secondary {
+  background: var(--surface-card);
+  color: var(--brand-accent);
+  border-color: var(--brand-accent);
+}
+.btn-secondary:hover { background: var(--surface); }
+.btn-secondary:active { background: var(--brand-espresso); border-color: var(--brand-espresso); color: var(--surface-card); }
+
+.btn-icon {
+  padding: 0;
+  width: 48px;
+  background: var(--surface-card);
+  color: var(--brand-accent);
+  border-color: var(--brand-accent);
+  font-size: 1.5rem;
+}
+.btn-icon:active { background: var(--brand-espresso); border-color: var(--brand-espresso); color: var(--surface-card); }
+
+/* ---------- Bottom action bar (spec 4.2) ---------- */
+.action-bar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 10;
+  background: var(--surface-card);
+  border-top: 1px solid var(--brand-butter);
+  box-shadow: 0 -4px 16px color-mix(in srgb, var(--brand-espresso) 8%, transparent);
+  padding: 12px 16px;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom) + var(--overlay-offset));
+}
+.action-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.action-inner .btn-record { flex: 1 1 auto; }
+.action-inner .btn-secondary { flex: 0 0 auto; padding: 0 14px; }
+.action-inner .btn-icon { flex: 0 0 48px; height: 48px; }
+
+/* ---------- Record sale sheet ---------- */
+.sheet {
+  width: min(480px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  margin: auto;
+  padding: 20px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--surface-card);
+  color: var(--ink);
+}
+.sheet::backdrop { background: color-mix(in srgb, var(--ink) 45%, transparent); }
+.sheet h2 { font-size: 1.3rem; color: var(--brand-espresso); margin-bottom: 16px; }
+.field { display: grid; gap: 6px; margin-bottom: 16px; }
+.field > span { font-weight: 600; color: var(--ink-muted); font-size: 0.9rem; }
+.field select {
+  min-height: 48px;
+  padding: 8px 12px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--brand-butter);
+  border-radius: 12px;
+  width: 100%;
+}
+.stepper { display: flex; align-items: center; gap: 8px; }
+.stepper output {
+  min-width: 64px;
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.record-total { font-size: 1.1rem; margin: 0 0 16px; }
+.record-total strong { color: var(--brand-espresso); }
+.sheet-actions { display: flex; gap: 8px; }
+.sheet-actions .btn { flex: 1; min-height: 56px; }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--bar-height) + var(--overlay-offset) + env(safe-area-inset-bottom) + 16px);
+  transform: translateX(-50%);
+  z-index: 20;
+  max-width: calc(100% - 32px);
+  padding: 12px 20px;
+  background: var(--brand-espresso);
+  color: var(--surface-card);
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+/* ---------- Tablet: 600–1023 px ---------- */
+@media (min-width: 600px) {
+  .brand-logo { height: 48px; }
+  .brand-name { font-size: 1.25rem; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpis { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .footnote { grid-column: 1 / -1; }
+  #state-loading { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #state-loading .chart-skel { grid-column: span 2; }
+  .action-inner { justify-content: flex-end; }
+  .action-inner .btn-record { flex: 0 1 280px; }
+  .action-inner .btn-secondary { padding: 0 20px; }
+}
+
+/* ---------- Desktop: 1024 px and up ---------- */
+@media (min-width: 1024px) {
+  .content { padding: 24px; padding-bottom: calc(var(--bar-height) + var(--overlay-offset) + env(safe-area-inset-bottom) + 32px); }
+  .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+  .kpis { gap: 16px; }
+  .span-hours { grid-column: span 8; }
+  .span-top { grid-column: span 4; }
+  .span-half { grid-column: span 6; }
+  #state-loading { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  #state-loading .kpi-skel { grid-column: span 3; }
+  #state-loading .span-hours { grid-column: span 8; }
+  #state-loading .span-top { grid-column: span 4; }
+  .hours-chart { height: 240px; }
+  .kpi-value { font-size: 1.9rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

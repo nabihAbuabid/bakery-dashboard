@@ -9,31 +9,66 @@ the bakery's logo and a color scheme taken from it.
 The full design is in [spec.md](spec.md). Working rules are in
 [practice.md](practice.md).
 
+## Live dashboard
+
+https://nabihabuabid.github.io/bakery-dashboard/
+
+It is published with GitHub Pages by the workflow in
+`.github/workflows/pages.yml` every time `main` changes.
+
 ## Features
 
+- **Pick a day**: date picker in the header shows today by default and any
+  of the last 30 days.
 - **Today at a glance**: KPI cards for revenue, orders, average ticket and
-  items sold, each compared with the same day last week.
+  items sold, each compared with the same day last week (for today, with last
+  week by the same time), plus a 7-day sparkline.
 - **Sales by hour**: bar chart from 6 am to 8 pm with the current hour
-  highlighted.
+  highlighted and the busiest hour labelled.
 - **Top 5 products** and **sales by category** (Bread, Pastry, Cakes, Drinks,
-  Other).
-- **Low stock** list for items below their reorder level.
+  Other) as ranked bars. A product always keeps the same color.
+- **Low stock** list for items below their reorder level right now.
+- **Record sale**: pick a product and quantity; the sale is added to today's
+  numbers and saved on the device (localStorage).
+- **Export**: downloads the selected day's sales as a CSV file.
+- **Refresh**: reloads the numbers.
 - **Large buttons**: 56 px primary buttons in a bottom action bar (Record
-  sale, Export, Refresh) that stays clear of chat or reply bars.
+  sale, Export, Refresh) that stays clear of chat or reply bars. When the page
+  is embedded in a frame, or opened with `?overlay=72`, the bar moves up by
+  72 px.
+- **Loading, empty and error states** with the logo mark.
 - **Mobile friendly**: one column on phones, wider layouts on tablet and
   desktop, no sideways scrolling.
 - **Brand colors**: espresso, brown, caramel, croissant and cream from the
   logo, plus a complementary teal accent, all checked for readable contrast.
+- **Sample data**: 30 days of seeded sample sales (about 150 orders a day,
+  with a morning and a lunch peak) until a real point-of-sale feed is
+  connected.
 
 ## Status
 
-Spec stage. The spec and brand assets are done; the app is not built yet.
+First version. Static site (HTML, CSS and plain JavaScript, no build step)
+running on sample data.
+
+## Run it locally
+
+```sh
+python3 -m http.server 8000
+# then open http://localhost:8000
+```
 
 ## Repository
 
 | Path | What it is |
 | --- | --- |
+| `index.html` | The dashboard page |
+| `css/styles.css` | Styles and color tokens |
+| `js/data.js` | Sample sales data and recorded sales |
+| `js/app.js` | Metrics, charts and actions |
+| `.github/workflows/pages.yml` | GitHub Pages deployment |
 | `spec.md` | Dashboard specification |
 | `practice.md` | Working practices |
 | `public/logo.svg` | Logo (vector) |
 | `public/logo.png` | Logo (original image) |
+| `public/logo-header.webp`, `public/logo-mark.webp` | Small logo images used by the page |
+| `public/icons/` | Favicon and app icons (square crop of the logo) |
