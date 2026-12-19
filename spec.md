@@ -4,6 +4,14 @@ A single-page dashboard that shows a bakery's sales at a glance. It is built
 mobile first, uses large touch targets, and takes its look from the bakery
 logo and the colors that complement it.
 
+## Prompt
+
+> You **must** feature the logo and a complementary color scheme.
+
+This is a hard requirement: a build that does not show the logo
+(`public/logo.svg`) or that uses colors outside the tokens in section 2.2
+does not pass review.
+
 ## 1. Goals
 
 - Let the owner see today's sales, the best sellers and the busiest hours in
