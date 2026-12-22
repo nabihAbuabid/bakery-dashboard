@@ -202,7 +202,7 @@ Status: **planned, not built**. The app still runs on the sample data of 5.2.
 ### 9.1 Goal
 
 Sales, products and stock live in one shared database, so every phone or
-tablet in the shop sees the same numbers. Sales recorded today stay on one
+tablet in the shop sees the same numbers. At present, recorded sales stay on one
 device (localStorage) and are lost if the browser data is cleared.
 
 ### 9.2 Platform
