@@ -77,7 +77,7 @@ node --test worker/test/*.test.js
 | `js/app.js` | Metrics, charts and actions |
 | `js/store.js`, `js/config.js` | Database data layer and the API address |
 | `password.html`, `js/password-hash.js` | Creates password hashes for staff accounts |
-| `worker/` | Cloudflare Worker between the page and Airtable, with tests |
+| `worker/`, `wrangler.toml` | Cloudflare Worker between the page and Airtable, with tests |
 | `.github/workflows/pages.yml` | GitHub Pages deployment |
 | `spec.md` | Dashboard specification |
 | `practice.md` | Working practices |

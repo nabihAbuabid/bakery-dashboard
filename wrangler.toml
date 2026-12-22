@@ -1,5 +1,8 @@
-name = "bakery-dashboard-api"
-main = "index.js"
+# The API of spec.md section 9. It sits at the repository root so that a
+# Cloudflare build of this repository deploys the API, not the static page.
+# The name must match the Worker in Cloudflare.
+name = "bakery-dashboard"
+main = "worker/index.js"
 compatibility_date = "2026-12-01"
 
 # Not secrets. The secrets AIRTABLE_TOKEN and SESSION_SECRET are set in the
