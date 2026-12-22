@@ -11,5 +11,11 @@ compatibility_date = "2026-12-01"
 AIRTABLE_BASE_ID = "appfptQXvuWwraFaz"
 ALLOWED_ORIGIN = "https://nabihabuabid.github.io"
 
+# Branch builds (`wrangler preview`) need this block. Previews get no base id
+# and no secrets on purpose, so they can never read or change the real data.
+[previews.vars]
+AIRTABLE_BASE_ID = ""
+ALLOWED_ORIGIN = ""
+
 [observability]
 enabled = true
