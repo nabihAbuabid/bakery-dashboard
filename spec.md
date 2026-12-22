@@ -290,9 +290,11 @@ sale about 3 to 5, so Team's monthly calls are enough (estimate).
 ### 9.8 Turning it on
 
 1. In Airtable, create a personal access token with the scopes and base of 9.5.
-2. In Cloudflare, create a Worker from this repository (root directory
-   `worker`), and add the secrets `AIRTABLE_TOKEN` and `SESSION_SECRET` (a
-   long random text).
+2. In Cloudflare, connect the Worker `bakery-dashboard` to this repository
+   (root directory left empty; `wrangler.toml` does the rest). Then, under the
+   Worker's Settings, Variables and Secrets, add `AIRTABLE_TOKEN` and
+   `SESSION_SECRET` (a long random text) with the type Secret. Secrets Store
+   entries are not used.
 3. Open `password.html` on the site, create a hash for each person and add
    them to `Staff` with `Active` checked.
 4. Put the Worker address in `js/config.js`.
