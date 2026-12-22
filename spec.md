@@ -309,9 +309,15 @@ and provides the project URL and publishable key.
 - [ ] Totals for a test day match a hand-checked sum.
 - [ ] No secret key in the repository or its history.
 
-### 9.10 Open questions
+### 9.10 Decisions and open questions
 
-- Does the shop already use a point-of-sale system? If so, importing its sales
-  replaces manual "Record sale" as the main source, and it needs its own plan.
-- Who signs in: only the owner, or staff too?
+Decided (2026-12-22):
+
+- The shop has no point-of-sale system, so "Record sale" is the only source of
+  sales.
+- Everyone signs in: the owner and the staff, each with their own account.
+  Both roles can see the dashboard and record sales.
+
+Open:
+
 - Free plan with our own export, or Pro, once real sales are stored?
