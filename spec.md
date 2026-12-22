@@ -169,7 +169,7 @@ type Sale    = { id: string; timestamp: string; items: { productId: string; qty:
 | Items sold | Sum of `qty` |
 | Change | (Selected day − same weekday last week) ÷ same weekday last week |
 
-Until a real point-of-sale feed is connected, the app uses seeded sample data
+Until a real database is connected (section 9), the app uses seeded sample data
 (30 days, about 150 orders a day, with a morning and a lunch peak).
 
 ## 6. States
@@ -194,3 +194,124 @@ Until a real point-of-sale feed is connected, the app uses seeded sample data
 - [ ] Primary buttons are at least 56 px tall; all tap targets at least 48 px.
 - [ ] With a 72 px bottom overlay, every button stays at least 90% visible.
 - [ ] Lighthouse mobile scores: Accessibility ≥ 95, Performance ≥ 90.
+
+## 9. Database connection (plan)
+
+Status: **planned, not built**. The app still runs on the sample data of 5.2.
+
+### 9.1 Goal
+
+Sales, products and stock live in one shared database, so every phone or
+tablet in the shop sees the same numbers. Sales recorded today stay on one
+device (localStorage) and are lost if the browser data is cleared.
+
+### 9.2 Platform
+
+| Option | For | Against |
+| --- | --- | --- |
+| **Supabase** (hosted Postgres, login, API) — recommended | Works from the static GitHub Pages site with no server of our own; SQL fits the totals and rankings | Free projects pause after 1 week of inactivity and have no backups |
+| Firebase (Firestore) | Also works without a server; built-in offline cache | Document database, weaker for totals and rankings |
+| Own API (for example Cloudflare Workers + D1) | Full control | Server code, login and security to write and maintain |
+
+Cost: start on the Free plan (500 MB database, 2 active projects) while
+building. Before the shop depends on it, either move to Pro (from $25 a month,
+daily backups kept 7 days, no pausing) or stay on Free and schedule our own
+export. At about 150 orders a day (about 55,000 a year), 500 MB is enough for
+several years (estimate).
+
+### 9.3 Architecture
+
+```
+Browser (GitHub Pages, static) ──HTTPS──> Supabase: Auth + API ──> Postgres
+```
+
+Hosting stays on GitHub Pages and there is still no build step. The page
+loads a pinned version of `supabase-js`.
+
+### 9.4 Tables
+
+| Table | Columns | Notes |
+| --- | --- | --- |
+| `products` | `id` text PK, `name`, `category`, `price` numeric(10,2), `reorder_level` int, `stock` int, `active` bool | `category` is one of the five in 5.1. Products are deactivated, never deleted, so old sales keep their names |
+| `sales` | `id` uuid PK, `sold_at` timestamptz, `total` numeric(10,2), `created_by` uuid | Index on `sold_at`. The device creates `id`, so a retry cannot save the sale twice |
+| `sale_items` | `sale_id` FK, `product_id` FK, `qty` int > 0, `unit_price` numeric(10,2) | PK (`sale_id`, `product_id`). Keeps the price at the time of sale |
+| `members` | `user_id` FK to the login user, `role`: `owner` or `staff` | Who may see and record sales |
+| `settings` | `timezone` | One row. "Today" and the hours of 3.1 follow the shop's time zone, not the device's |
+
+Schema changes are SQL files in `supabase/migrations/`. The product list in
+`js/data.js` becomes the first seed. Sample sales are **not** loaded into the
+real database.
+
+### 9.5 Reading and writing
+
+The page calls database functions rather than downloading raw sales. The API
+returns at most 1,000 rows per request by default, and 7 days of sales are
+already more than that.
+
+| Function | Returns or does |
+| --- | --- |
+| `dashboard_day(day, until)` | KPIs, the same weekday last week (cut at `until` for today), 7-day sparklines, sales by hour, top 5, categories, low stock |
+| `record_sale(id, product_id, qty)` | In one transaction: takes the price from `products`, inserts the sale and its item, lowers `stock` |
+| `export_day(day)` | The CSV rows of one day, paged if needed |
+
+The metrics keep the formulas of 5.2. Stock may go below 0 (the count can be
+wrong, the sale still happened) and then shows as "Out of stock". Restocking
+and price changes are done in the Supabase table editor in the first version.
+
+### 9.6 Login and security
+
+The repository and the site are public, so the data must be protected in the
+database itself:
+
+- Email and password login. **Public sign-up is turned off**; the owner
+  creates the accounts.
+- Row Level Security on every table. Only signed-in users listed in `members`
+  can read. Visitors who are not signed in get nothing.
+- No direct insert or update on the tables from the page; sales go only
+  through `record_sale`, which checks membership.
+- The page holds only the project URL and the **publishable** key
+  (`js/config.js`). The **secret** key is never put in the repository or the
+  page.
+
+### 9.7 App changes
+
+- A data layer (`js/store.js`) replaces direct use of `window.BakeryData`.
+  Its calls are asynchronous and use the loading and error states of section 6.
+- A sign-in screen with the logo and the tokens of 2.2, and a sign-out button.
+- Without `js/config.js` the app runs in **demo mode** on sample data, marked
+  as such. With it, a database failure shows the error state and never falls
+  back to sample data.
+- No connection: "Record sale" shows an error, keeps the form open and can be
+  retried. An offline queue is out of scope for the first version, as are live
+  updates (the Refresh button stays).
+- Sales already saved in localStorage are test data and are not moved.
+
+### 9.8 Stages
+
+Each stage is its own branch and pull request.
+
+1. Schema, security rules, product seed and database tests.
+2. Sign-in and sign-out.
+3. Dashboard reads from the database.
+4. Record sale and Export use the database.
+5. Turn it on for the live site; update the README; set up backups.
+
+Before stage 2, the owner creates the Supabase project and the user accounts,
+and provides the project URL and publishable key.
+
+### 9.9 Acceptance criteria
+
+- [ ] A sale recorded on one device appears on another after Refresh.
+- [ ] A signed-out visitor can read and write nothing, also by calling the API
+      directly.
+- [ ] A signed-in user who is not in `members` sees no data.
+- [ ] Sending the same sale twice saves it once.
+- [ ] Totals for a test day match a hand-checked sum.
+- [ ] No secret key in the repository or its history.
+
+### 9.10 Open questions
+
+- Does the shop already use a point-of-sale system? If so, importing its sales
+  replaces manual "Record sale" as the main source, and it needs its own plan.
+- Who signs in: only the owner, or staff too?
+- Free plan with our own export, or Pro, once real sales are stored?
