@@ -25,6 +25,7 @@
         <span class="visually-hidden">Day to show</span>
         <input id="day" type="date" required>
       </label>
+      <button class="btn btn-secondary btn-signout" type="button" data-action="signout" hidden>Sign out</button>
     </div>
   </header>
 
@@ -37,6 +38,24 @@
       <div class="card skeleton kpi-skel"></div><div class="card skeleton kpi-skel"></div>
       <div class="card skeleton chart-skel span-hours"></div>
       <div class="card skeleton chart-skel span-top"></div>
+    </section>
+
+    <!-- Sign in -->
+    <section id="state-login" hidden>
+      <form id="login-form" class="state-card card login-card">
+        <img class="login-logo" src="public/logo-header.webp" width="119" height="96" alt="The Bakery Shop logo">
+        <h2>Sign in</h2>
+        <label class="field">
+          <span>Username</span>
+          <input id="login-user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="login-pass" type="password" autocomplete="current-password" required>
+        </label>
+        <p class="form-error" id="login-error" role="alert" hidden></p>
+        <button class="btn btn-primary" type="submit">Sign in</button>
+      </form>
     </section>
 
     <!-- Empty day -->
@@ -126,6 +145,7 @@
           <button type="button" class="btn btn-icon" data-step="1" aria-label="One more">+</button>
         </div>
       </div>
+      <p class="form-error" id="record-error" role="alert" hidden></p>
       <p class="record-total">Total <strong id="record-total">$0.00</strong></p>
       <div class="sheet-actions">
         <button class="btn btn-secondary" type="button" value="cancel" data-action="cancel">Cancel</button>
@@ -137,6 +157,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="js/data.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

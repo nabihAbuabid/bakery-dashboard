@@ -41,20 +41,30 @@ It is published with GitHub Pages by the workflow in
   desktop, no sideways scrolling.
 - **Brand colors**: espresso, brown, caramel, croissant and cream from the
   logo, plus a complementary teal accent, all checked for readable contrast.
-- **Sample data**: 30 days of seeded sample sales (about 150 orders a day,
-  with a morning and a lunch peak) until a real point-of-sale feed is
-  connected.
+- **Shared database (Airtable)**: once switched on, sales, prices and stock
+  come from Airtable, so all devices see the same numbers.
+- **Sign-in**: with the database on, the owner and staff sign in with their own
+  username and password.
+- **Demo mode**: until then, 30 days of seeded sample sales (about 150 orders
+  a day, with a morning and a lunch peak).
 
 ## Status
 
-First version. Static site (HTML, CSS and plain JavaScript, no build step)
-running on sample data.
+Static site (HTML, CSS and plain JavaScript, no build step). The Airtable
+connection is built but not switched on yet, so the live site runs in demo
+mode. The steps to switch it on are in [spec.md](spec.md), section 9.8.
 
 ## Run it locally
 
 ```sh
 python3 -m http.server 8000
 # then open http://localhost:8000
+```
+
+## Tests
+
+```sh
+node --test worker/test/*.test.js
 ```
 
 ## Repository
@@ -65,6 +75,9 @@ python3 -m http.server 8000
 | `css/styles.css` | Styles and color tokens |
 | `js/data.js` | Sample sales data and recorded sales |
 | `js/app.js` | Metrics, charts and actions |
+| `js/store.js`, `js/config.js` | Database data layer and the API address |
+| `password.html`, `js/password-hash.js` | Creates password hashes for staff accounts |
+| `worker/` | Cloudflare Worker between the page and Airtable, with tests |
 | `.github/workflows/pages.yml` | GitHub Pages deployment |
 | `spec.md` | Dashboard specification |
 | `practice.md` | Working practices |

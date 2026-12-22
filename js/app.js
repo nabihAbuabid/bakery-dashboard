@@ -15,6 +15,14 @@
     dayLabel: $('#day-label'),
     main: $('#main'),
     loading: $('#state-loading'),
+    login: $('#state-login'),
+    loginForm: $('#login-form'),
+    loginUser: $('#login-user'),
+    loginPass: $('#login-pass'),
+    loginError: $('#login-error'),
+    signOut: $('.btn-signout'),
+    recordError: $('#record-error'),
+    footnote: $('.footnote'),
     empty: $('#state-empty'),
     error: $('#state-error'),
     errorText: $('#error-text'),
@@ -99,17 +107,26 @@
 
   /* ---------- State switching ---------- */
   function show(state) {
-    for (const k of ['loading', 'empty', 'error', 'ready']) els[k].hidden = k !== state;
+    for (const k of ['loading', 'login', 'empty', 'error', 'ready']) els[k].hidden = k !== state;
+    document.body.classList.toggle('signed-out', state === 'login');
+    els.signOut.hidden = !D.remote || state === 'login';
     els.main.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
   }
 
+  let loadId = 0;
   function load({ delay = 350 } = {}) {
+    const id = ++loadId;
     show('loading');
-    const wait = reduceMotion ? 0 : delay;
-    window.setTimeout(() => {
+    const wait = reduceMotion || D.remote ? 0 : delay;
+    window.setTimeout(async () => {
       try {
+        await D.prepare(selected);
+        if (id !== loadId) return; // a newer load replaced this one
+        if (D.remote) fillProducts();
         render();
       } catch (err) {
+        if (id !== loadId) return;
+        if (err && err.status === 401) { closeRecord(); show('login'); return; }
         console.error(err);
         els.errorText.textContent = 'Something went wrong while reading the sales data. ' + (err && err.message ? err.message : '');
         show('error');
@@ -265,7 +282,7 @@
     const max = rows[0] ? rows[0].revenue : 1;
     els.topList.replaceChildren(...rows.map((r, i) => {
       const p = D.productById[r.key];
-      return barRow(p.name, `${num.format(r.units)} sold · ${money0.format(r.revenue)}`, (r.revenue / max) * 100, productColor[r.key], i + 1);
+      return barRow(p.name, `${num.format(r.units)} sold · ${money0.format(r.revenue)}`, (r.revenue / max) * 100, productColor[r.key] || 'neutral', i + 1);
     }));
     els.topSummary.textContent = rows[0]
       ? `Best seller: ${D.productById[rows[0].key].name}, ${num.format(rows[0].units)} sold for ${money0.format(rows[0].revenue)}.`
@@ -335,6 +352,7 @@
   }
 
   let qty = 1;
+  let saleId = null; // kept while one sale is being saved or retried
   function updateRecordTotal() {
     const p = D.productById[els.product.value];
     els.qty.textContent = qty;
@@ -343,6 +361,8 @@
 
   function openRecord() {
     qty = 1;
+    saleId = null;
+    els.recordError.hidden = true;
     updateRecordTotal();
     if (typeof els.dialog.showModal === 'function') els.dialog.showModal();
     else els.dialog.setAttribute('open', '');
@@ -353,14 +373,22 @@
     else els.dialog.removeAttribute('open');
   }
 
-  function setupRecordForm() {
+  function fillProducts() {
+    const chosen = els.product.value;
+    els.product.replaceChildren();
     const byCat = {};
-    for (const p of D.PRODUCTS) (byCat[p.category] = byCat[p.category] || []).push(p);
+    for (const p of D.activeProducts()) (byCat[p.category] = byCat[p.category] || []).push(p);
     for (const [cat, list] of Object.entries(byCat)) {
       const group = el('optgroup', { label: cat });
       for (const p of list) group.append(el('option', { value: p.id, text: `${p.name} — ${money.format(p.price)}` }));
       els.product.append(group);
     }
+    if (chosen && D.productById[chosen]) els.product.value = chosen;
+    updateRecordTotal();
+  }
+
+  function setupRecordForm() {
+    fillProducts();
     els.product.addEventListener('change', updateRecordTotal);
     els.form.addEventListener('click', e => {
       const step = e.target.closest('[data-step]');
@@ -370,17 +398,50 @@
       }
       if (e.target.closest('[data-action="cancel"]')) closeRecord();
     });
-    els.form.addEventListener('submit', e => {
+    // A different product or quantity is a different sale.
+    els.form.addEventListener('input', () => { saleId = null; });
+    els.form.addEventListener('click', e => { if (e.target.closest('[data-step]')) saleId = null; });
+    let saving = false;
+    els.form.addEventListener('submit', async e => {
       e.preventDefault();
+      if (saving) return;
+      saving = true;
+      els.recordError.hidden = true;
       try {
-        const sale = D.recordSale(els.product.value, qty);
+        if (D.remote && !saleId) saleId = crypto.randomUUID();
+        const sale = await D.recordSale(els.product.value, qty, saleId);
         closeRecord();
         selected = startOfDay(new Date());
         els.day.value = D.dayKey(selected);
         load({ delay: 0 });
         toast(`Recorded ${money.format(sale.total)}.`);
       } catch (err) {
-        toast(err.message);
+        if (err.status === 401) { closeRecord(); show('login'); return; }
+        els.recordError.textContent = err.message;
+        els.recordError.hidden = false;
+      } finally {
+        saving = false;
+      }
+    });
+  }
+
+  function setupLogin() {
+    if (!D.remote) return;
+    els.footnote.textContent = 'Sales are saved in Airtable.';
+    els.loginForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const button = $('button', els.loginForm);
+      button.disabled = true;
+      els.loginError.hidden = true;
+      try {
+        await D.signIn(els.loginUser.value.trim(), els.loginPass.value);
+        els.loginPass.value = '';
+        load();
+      } catch (err) {
+        els.loginError.textContent = err.message;
+        els.loginError.hidden = false;
+      } finally {
+        button.disabled = false;
       }
     });
   }
@@ -408,10 +469,12 @@
     const action = btn.dataset.action;
     if (action === 'record') openRecord();
     else if (action === 'export') exportCsv();
-    else if (action === 'refresh') { load(); }
+    else if (action === 'refresh') { D.refresh(); load(); }
+    else if (action === 'signout') { loadId++; D.signOut(); show('login'); }
   });
 
   setupDayPicker();
   setupRecordForm();
+  setupLogin();
   load({ delay: 250 });
 })();
