@@ -196,7 +196,9 @@ export default {
     };
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     try {
-      if (!env.AIRTABLE_TOKEN || !env.SESSION_SECRET) throw new HttpError(500, 'The server is not configured yet.');
+      // Names only (they are public in this repository), so setup mistakes show.
+      const missing = ['AIRTABLE_TOKEN', 'SESSION_SECRET'].filter(name => !env[name]);
+      if (missing.length) throw new HttpError(500, `The server is not configured yet. Missing: ${missing.join(', ')}.`);
       return Response.json(await route(env, request), { headers });
     } catch (err) {
       const status = err instanceof HttpError ? err.status : 500;

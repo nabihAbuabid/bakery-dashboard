@@ -81,3 +81,9 @@ test('more than one page of sales is returned in full', async () => {
   for (let i = 0; i < 250; i++) tables.Sales.push({ id: `recS${i}`, fields: { 'Sale ID': `s${i}`, 'Sold at': new Date().toISOString(), Product: ['recP'], Quantity: 1, 'Unit price': 3.25 } });
   assert.equal((await call(`/api/sales?${range()}`, { token })).data.length, 251);
 });
+
+test('a missing secret is named', async () => {
+  const res = await worker.fetch(new Request('https://api.example/api/products'), { ...env, AIRTABLE_TOKEN: undefined });
+  assert.equal(res.status, 500);
+  assert.equal((await res.json()).error, 'The server is not configured yet. Missing: AIRTABLE_TOKEN.');
+});
