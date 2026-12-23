@@ -29,8 +29,11 @@ async function airtable(env, path, init = {}) {
   });
   if (res.status === 429) throw new HttpError(503, 'The database is busy. Try again in 30 seconds.');
   if (!res.ok) {
-    console.error('Airtable', res.status, await res.text());
-    throw new HttpError(502, 'Could not reach the database.');
+    const text = await res.text();
+    console.error('Airtable', res.status, text);
+    // Status and error code only, so a setup mistake can be told apart.
+    const code = (text.match(/"(?:type|error)"\s*:\s*"([A-Z_]+)"/) || [])[1];
+    throw new HttpError(502, `Could not reach the database (Airtable ${res.status}${code ? ' ' + code : ''}).`);
   }
   return res.json();
 }
