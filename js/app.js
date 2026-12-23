@@ -42,6 +42,13 @@
     qty: $('#record-qty'),
     total: $('#record-total'),
     toast: $('#toast'),
+    products: $('#state-products'),
+    productsSummary: $('#products-summary'),
+    productSearch: $('#product-search'),
+    productCategory: $('#product-category'),
+    productRows: $('#product-rows'),
+    productsNone: $('#products-none'),
+    exportButton: $('.action-bar [data-action="export"]'),
   };
 
   // Chart series colors, in the fixed order from the spec (as CSS classes).
@@ -53,6 +60,10 @@
   D.BEST_SELLERS.slice(0, SERIES.length).forEach((id, i) => { productColor[id] = SERIES[i]; });
 
   let selected = startOfDay(new Date());
+
+  // Which screen is open: the sales dashboard or the product list (#products).
+  const viewFromHash = () => (location.hash === '#products' ? 'products' : 'sales');
+  let view = viewFromHash();
 
   /* ---------- Embedding: keep buttons clear of a host's bottom bar ---------- */
   (function setOverlayOffset() {
@@ -107,7 +118,7 @@
 
   /* ---------- State switching ---------- */
   function show(state) {
-    for (const k of ['loading', 'login', 'empty', 'error', 'ready']) els[k].hidden = k !== state;
+    for (const k of ['loading', 'login', 'empty', 'error', 'ready', 'products']) els[k].hidden = k !== state;
     document.body.classList.toggle('signed-out', state === 'login');
     els.signOut.hidden = !D.remote || state === 'login';
     els.main.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
@@ -135,7 +146,21 @@
   }
 
   /* ---------- Rendering ---------- */
+  function showView() {
+    document.body.classList.toggle('view-products', view === 'products');
+    els.exportButton.hidden = view === 'products';
+    for (const tab of document.querySelectorAll('.view-tab')) {
+      if (tab.dataset.view === view) tab.setAttribute('aria-current', 'page');
+      else tab.removeAttribute('aria-current');
+    }
+  }
+
   function render() {
+    if (view === 'products') {
+      renderProducts();
+      show('products');
+      return;
+    }
     const today = isToday(selected);
     const now = new Date();
     els.dayLabel.textContent = (today ? 'Today, ' : '') + longDateFmt.format(selected);
@@ -323,6 +348,59 @@
     ])));
   }
 
+  /* ---------- All products ---------- */
+  const CATEGORIES = ['Bread', 'Pastry', 'Cakes', 'Drinks', 'Other'];
+
+  // Every product, including ones no longer on sale, with today's stock.
+  function allProducts() {
+    if (D.remote) return D.PRODUCTS;
+    const todaySales = D.salesFor(startOfDay(new Date()));
+    const stock = new Map(D.stockLevels(todaySales).map(p => [p.id, p.stock]));
+    return D.PRODUCTS.map(p => ({ ...p, active: true, stock: stock.get(p.id) || 0 }));
+  }
+
+  // A reorder level of 0 means stock is not counted (drinks made to order).
+  function productStatus(p) {
+    if (!p.active) return { text: 'Not on sale', kind: 'off' };
+    if (!p.reorderLevel) return { text: 'On sale', kind: 'ok' };
+    if (p.stock <= 0) return { text: 'Out of stock', kind: 'low' };
+    if (p.stock < p.reorderLevel) return { text: 'Low stock', kind: 'low' };
+    return { text: 'In stock', kind: 'ok' };
+  }
+
+  function renderProducts() {
+    const all = allProducts();
+    const query = els.productSearch.value.trim().toLowerCase();
+    const category = els.productCategory.value;
+    const rank = c => { const i = CATEGORIES.indexOf(c); return i < 0 ? CATEGORIES.length : i; };
+    const rows = all
+      .filter(p => (!category || p.category === category) && (!query || `${p.name} ${p.id}`.toLowerCase().includes(query)))
+      .sort((a, b) => rank(a.category) - rank(b.category) || a.name.localeCompare(b.name));
+
+    const onSale = all.filter(p => p.active).length;
+    const low = all.filter(p => productStatus(p).kind === 'low').length;
+    els.productsSummary.textContent = `${all.length} product${all.length === 1 ? '' : 's'}, ${onSale} on sale, ${low} low or out of stock.`;
+    els.productsNone.hidden = rows.length > 0;
+
+    // data-label names each value when the rows stack into cards on a phone.
+    const cell = (label, text, cls) => el('td', { 'data-label': label, class: cls || '', text });
+    els.productRows.replaceChildren(...rows.map(p => {
+      const status = productStatus(p);
+      return el('tr', {}, [
+        el('th', { scope: 'row' }, [
+          el('span', { class: 'product-name', text: p.name }),
+          el('span', { class: 'product-sku', text: p.id }),
+        ]),
+        cell('Category', p.category),
+        cell('Price', money.format(p.price), 'num'),
+        cell('In stock', p.reorderLevel ? num.format(p.stock) : 'Not counted', 'num'),
+        cell('Reorder at', p.reorderLevel ? num.format(p.reorderLevel) : '—', 'num'),
+        cell('Sold', p.sold == null ? '—' : num.format(p.sold), 'num'),
+        el('td', { 'data-label': 'Status' }, el('span', { class: `status ${status.kind}`, text: status.text })),
+      ]);
+    }));
+  }
+
   /* ---------- Toast ---------- */
   let toastTimer;
   function toast(msg) {
@@ -473,6 +551,16 @@
     else if (action === 'signout') { loadId++; D.signOut(); show('login'); }
   });
 
+  // Filtering works on the products already loaded.
+  els.productSearch.addEventListener('input', () => renderProducts());
+  els.productCategory.addEventListener('change', () => renderProducts());
+  window.addEventListener('hashchange', () => {
+    view = viewFromHash();
+    showView();
+    if (els.login.hidden) load();
+  });
+
+  showView();
   setupDayPicker();
   setupRecordForm();
   setupLogin();

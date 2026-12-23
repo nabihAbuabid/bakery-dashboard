@@ -63,6 +63,7 @@ function toProduct(r) {
     price: f.Price || 0,
     reorderLevel: f['Reorder level'] || 0,
     stock: f['In stock'] || 0,
+    sold: f.Sold || 0,
     active: f.Active === true,
   };
 }
