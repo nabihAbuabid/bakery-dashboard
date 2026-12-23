@@ -41,18 +41,18 @@ It is published with GitHub Pages by the workflow in
   desktop, no sideways scrolling.
 - **Brand colors**: espresso, brown, caramel, croissant and cream from the
   logo, plus a complementary teal accent, all checked for readable contrast.
-- **Shared database (Airtable)**: once switched on, sales, prices and stock
-  come from Airtable, so all devices see the same numbers.
-- **Sign-in**: with the database on, the owner and staff sign in with their own
-  username and password.
-- **Demo mode**: until then, 30 days of seeded sample sales (about 150 orders
-  a day, with a morning and a lunch peak).
+- **Shared database (Airtable)**: sales, prices and stock come from Airtable,
+  so all devices see the same numbers.
+- **Sign-in**: the owner and staff sign in with their own username and
+  password.
+- **Demo mode**: with no API address set, 30 days of seeded sample sales (about
+  150 orders a day, with a morning and a lunch peak).
 
 ## Status
 
-Static site (HTML, CSS and plain JavaScript, no build step). The Airtable
-connection is built but not switched on yet, so the live site runs in demo
-mode. The steps to switch it on are in [spec.md](spec.md), section 9.8.
+Static site (HTML, CSS and plain JavaScript, no build step), connected to
+Airtable through a Cloudflare Worker. Setup is described in
+[spec.md](spec.md), section 9.8.
 
 ## Run it locally
 

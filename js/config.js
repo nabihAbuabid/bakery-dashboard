@@ -4,4 +4,4 @@
  * 'https://bakery-dashboard-api.<account>.workers.dev'.
  * This file is public: never put a token or password here.
  */
-window.BAKERY_CONFIG = { apiUrl: '' };
+window.BAKERY_CONFIG = { apiUrl: 'https://bakery-dashboard.nabih-abuabid.workers.dev' };
