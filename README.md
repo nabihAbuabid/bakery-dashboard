@@ -28,6 +28,9 @@ It is published with GitHub Pages by the workflow in
 - **Top 5 products** and **sales by category** (Bread, Pastry, Cakes, Drinks,
   Other) as ranked bars. A product always keeps the same color.
 - **Low stock** list for items below their reorder level right now.
+- **Products**: a second view (the "Products" tab) lists every product in the
+  database with category, price, stock, reorder level, units sold and status,
+  with search by name or SKU and a category filter.
 - **Record sale**: pick a product and quantity; the sale is added to today's
   numbers and saved on the device (localStorage).
 - **Export**: downloads the selected day's sales as a CSV file.

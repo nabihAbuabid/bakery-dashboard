@@ -29,6 +29,11 @@
     </div>
   </header>
 
+  <nav class="views" aria-label="Views">
+    <a class="view-tab" href="#sales" data-view="sales" aria-current="page">Sales</a>
+    <a class="view-tab" href="#products" data-view="products">Products</a>
+  </nav>
+
   <main id="main" class="content" aria-live="polite" aria-busy="true">
     <p class="day-label" id="day-label"></p>
 
@@ -112,6 +117,46 @@
 
       <p class="footnote">Sample data for the first version. Recorded sales are saved on this device only.</p>
     </div>
+
+    <!-- All products -->
+    <section id="state-products" class="card" aria-labelledby="products-title" hidden>
+      <div class="card-head">
+        <h2 id="products-title">Products</h2>
+        <p class="card-note" id="products-summary"></p>
+      </div>
+      <div class="product-filters">
+        <label class="field">
+          <span>Search</span>
+          <input id="product-search" type="search" placeholder="Name or SKU" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Category</span>
+          <select id="product-category">
+            <option value="">All categories</option>
+            <option>Bread</option>
+            <option>Pastry</option>
+            <option>Cakes</option>
+            <option>Drinks</option>
+            <option>Other</option>
+          </select>
+        </label>
+      </div>
+      <table class="product-table">
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col">Category</th>
+            <th scope="col" class="num">Price</th>
+            <th scope="col" class="num">In stock</th>
+            <th scope="col" class="num">Reorder at</th>
+            <th scope="col" class="num">Sold</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody id="product-rows"></tbody>
+      </table>
+      <p class="card-note" id="products-none" hidden>No products match.</p>
+    </section>
   </main>
 
   <nav class="action-bar" aria-label="Actions">

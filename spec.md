@@ -112,6 +112,17 @@ Max content width 1200 px, centered. A 12-column grid: KPIs across the top,
 Sales by hour (8 cols) next to Top 5 (4 cols), then Category and Low stock
 side by side.
 
+### 3.4 Products view
+
+Two tabs under the header switch between **Sales** (3.1 to 3.3) and
+**Products** (address `#products`). Products lists every product, including
+ones no longer on sale: name, SKU, category, price, in stock, reorder level,
+units sold in total and status (In stock, Low stock, Out of stock, On sale,
+Not on sale). Stock is not counted for a reorder level of 0. The list is
+sorted by category, then name, and can be searched by name or SKU and
+filtered by category. Below 600 px each product is a card. The view is read
+only, and the date picker and Export are hidden on it.
+
 ## 4. Buttons and touch targets
 
 ### 4.1 Size
@@ -241,7 +252,7 @@ Sample sales are not loaded into Airtable.
 | Request | Does |
 | --- | --- |
 | `POST /api/login` | Checks username and password, returns a session token valid 12 hours |
-| `GET /api/products` | Products with price and stock |
+| `GET /api/products` | Products with price, stock and units sold |
 | `GET /api/sales?from&to` | Sales in a range of up to 9 days, all pages |
 | `POST /api/sales` | Records one sale with the price from `Products`; the same `id` sent twice saves once |
 
