@@ -5,8 +5,8 @@ name = "bakery-dashboard"
 main = "worker/index.js"
 compatibility_date = "2026-12-01"
 
-# Not secrets. The secrets AIRTABLE_TOKEN and SESSION_SECRET are set in the
-# Cloudflare dashboard (or with `npx wrangler secret put`), never here.
+# Not secrets. The secrets AIRTABLE_TOKEN, SESSION_SECRET and FIXER_API_KEY are
+# set in the Cloudflare dashboard (or with `npx wrangler secret put`), never here.
 [vars]
 AIRTABLE_BASE_ID = "appfptQXvuWwraFaz"
 ALLOWED_ORIGIN = "https://nabihabuabid.github.io"

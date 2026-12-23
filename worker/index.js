@@ -1,12 +1,15 @@
 /* The Bakery Shop — API between the dashboard and Airtable (spec.md, section 9).
  * Runs as a Cloudflare Worker. The Airtable token lives only here, as a secret.
  *
- * Secrets: AIRTABLE_TOKEN, SESSION_SECRET
+ * Secrets: AIRTABLE_TOKEN, SESSION_SECRET, FIXER_API_KEY (currency list only)
  * Variables: AIRTABLE_BASE_ID, ALLOWED_ORIGIN
  */
 import { verifyPassword } from '../js/password-hash.js';
 
 const AIRTABLE_URL = 'https://api.airtable.com/v0';
+const FIXER_URL = 'https://data.fixer.io/api/symbols';
+// Fixer plans have a monthly request limit and the list rarely changes.
+const SYMBOLS_CACHE_MS = 24 * 3600 * 1000;
 const SESSION_HOURS = 12;
 const MAX_RANGE_DAYS = 9;
 const LOGIN_WINDOW_MS = 5 * 60 * 1000;
@@ -16,6 +19,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 // Best effort: each Worker instance keeps its own counter.
 const loginTries = new Map();
+let symbolsCache;
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -84,6 +88,32 @@ function toSale(r, skuByRecord) {
     items: [{ productId, qty, unitPrice }],
     total: Math.round(qty * unitPrice * 100) / 100,
   };
+}
+
+/* ---------- Fixer ---------- */
+async function listSymbols(env) {
+  if (symbolsCache && Date.now() - symbolsCache.at < SYMBOLS_CACHE_MS) return symbolsCache.list;
+  if (!env.FIXER_API_KEY) throw new HttpError(500, 'The server is not configured yet. Missing: FIXER_API_KEY.');
+
+  // The key travels in the address, so the address and fetch errors are never logged.
+  let res, data;
+  try {
+    res = await fetch(`${FIXER_URL}?access_key=${encodeURIComponent(env.FIXER_API_KEY)}`);
+    data = await res.json();
+  } catch (e) {
+    throw new HttpError(502, `Could not reach Fixer${res ? ` (${res.status})` : ''}.`);
+  }
+  // Fixer reports most failures as "success": false with a code.
+  if (!res.ok || !data.success || !data.symbols) {
+    const code = Number(data?.error?.code) || res.status;
+    console.error('Fixer', res.status, code);
+    throw new HttpError(502, `Fixer refused the request (code ${code}).`);
+  }
+  const list = Object.entries(data.symbols)
+    .map(([code, name]) => ({ code, name: String(name) }))
+    .sort((a, b) => a.code.localeCompare(b.code));
+  symbolsCache = { at: Date.now(), list };
+  return list;
 }
 
 /* ---------- Sessions ---------- */
@@ -182,6 +212,7 @@ async function route(env, request) {
   const is = (method, path) => request.method === method && url.pathname === path;
   if (is('POST', '/api/login')) return login(env, request);
   const user = await requireUser(env, request);
+  if (is('GET', '/api/symbols')) return listSymbols(env);
   if (is('GET', '/api/products')) return (await listProducts(env)).map(({ recordId, ...p }) => p);
   if (is('GET', '/api/sales')) return listSales(env, url);
   if (is('POST', '/api/sales')) return recordSale(env, request, user);

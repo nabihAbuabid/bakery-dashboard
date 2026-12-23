@@ -320,3 +320,19 @@ sale about 3 to 5, so Team's monthly calls are enough (estimate).
 - [ ] Sending the same sale twice saves it once.
 - [ ] Totals for a test day match a hand-checked sum.
 - [ ] No token or secret in the repository or its history.
+
+## 10. Currency symbols
+
+A third view, "Currency symbols" (`#currencies`), lists every currency Fixer
+knows: name, code and symbol, with search by code or name. It is for reference
+only: prices and sales stay in US dollars.
+
+- The page asks the Worker (`GET /api/symbols`, signed in), and the Worker
+  calls `https://data.fixer.io/api/symbols`. The page never sees the key.
+- The key is the Cloudflare secret `FIXER_API_KEY`, type Secret, added next to
+  those of 9.8. It is never put in the repository or the page. Without it only
+  this view shows an error.
+- The symbol comes from the browser; where it knows none, the code is shown.
+- To spare the Fixer request limit, the list is kept for a day in the browser
+  and in the Worker's memory.
+- In demo mode the view says that it needs the database connection.

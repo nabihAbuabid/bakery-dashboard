@@ -31,6 +31,10 @@ It is published with GitHub Pages by the workflow in
 - **Products**: a second view (the "Products" tab) lists every product in the
   database with category, price, stock, reorder level, units sold and status,
   with search by name or SKU and a category filter.
+- **Currency symbols**: a third view (the "Currency symbols" tab) lists the
+  world's currencies with code and symbol, with search by code or name. The
+  list comes from [Fixer](https://fixer.io/) through the Worker and needs the
+  Worker secret `FIXER_API_KEY`.
 - **Record sale**: pick a product and quantity; the sale is added to today's
   numbers and saved on the device (localStorage).
 - **Export**: downloads the selected day's sales as a CSV file.

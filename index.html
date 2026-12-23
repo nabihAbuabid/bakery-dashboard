@@ -32,6 +32,7 @@
   <nav class="views" aria-label="Views">
     <a class="view-tab" href="#sales" data-view="sales" aria-current="page">Sales</a>
     <a class="view-tab" href="#products" data-view="products">Products</a>
+    <a class="view-tab" href="#currencies" data-view="currencies">Currency symbols</a>
   </nav>
 
   <main id="main" class="content" aria-live="polite" aria-busy="true">
@@ -156,6 +157,31 @@
         <tbody id="product-rows"></tbody>
       </table>
       <p class="card-note" id="products-none" hidden>No products match.</p>
+    </section>
+
+    <!-- Currency symbols -->
+    <section id="state-currencies" class="card" aria-labelledby="currencies-title" hidden>
+      <div class="card-head">
+        <h2 id="currencies-title">Currency symbols</h2>
+        <p class="card-note" id="currencies-summary" role="status"></p>
+      </div>
+      <div class="product-filters">
+        <label class="field">
+          <span>Search</span>
+          <input id="currency-search" type="search" placeholder="Code or name" autocomplete="off">
+        </label>
+      </div>
+      <table class="product-table">
+        <thead>
+          <tr>
+            <th scope="col">Currency</th>
+            <th scope="col">Code</th>
+            <th scope="col">Symbol</th>
+          </tr>
+        </thead>
+        <tbody id="currency-rows"></tbody>
+      </table>
+      <p class="card-note" id="currencies-none" hidden>No currencies match.</p>
     </section>
   </main>
 
