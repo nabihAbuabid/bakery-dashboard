@@ -81,3 +81,17 @@ test('more than one page of sales is returned in full', async () => {
   for (let i = 0; i < 250; i++) tables.Sales.push({ id: `recS${i}`, fields: { 'Sale ID': `s${i}`, 'Sold at': new Date().toISOString(), Product: ['recP'], Quantity: 1, 'Unit price': 3.25 } });
   assert.equal((await call(`/api/sales?${range()}`, { token })).data.length, 251);
 });
+
+test('a missing secret is named', async () => {
+  const res = await worker.fetch(new Request('https://api.example/api/products'), { ...env, AIRTABLE_TOKEN: undefined });
+  assert.equal(res.status, 500);
+  assert.equal((await res.json()).error, 'The server is not configured yet. Missing: AIRTABLE_TOKEN.');
+});
+
+test('a rejected Airtable request shows its status and code', async () => {
+  globalThis.fetch = async () => Response.json({ error: { type: 'AUTHENTICATION_REQUIRED', message: 'secret detail' } }, { status: 401 });
+  const res = await call('/api/login', { body: { username: 'dana', password }, ip: '4.4.4.4' });
+  globalThis.fetch = airtable.fetch;
+  assert.equal(res.status, 502);
+  assert.equal(res.data.error, 'Could not reach the database (Airtable 401 AUTHENTICATION_REQUIRED).');
+});
