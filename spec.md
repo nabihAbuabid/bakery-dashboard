@@ -169,7 +169,7 @@ type Sale    = { id: string; timestamp: string; items: { productId: string; qty:
 | Items sold | Sum of `qty` |
 | Change | (Selected day − same weekday last week) ÷ same weekday last week |
 
-Until the database of section 9 is switched on, the app uses seeded sample data
+In demo mode (no API address, section 9), the app uses seeded sample data
 (30 days, about 150 orders a day, with a morning and a lunch peak).
 
 ## 6. States
@@ -197,9 +197,9 @@ Until the database of section 9 is switched on, the app uses seeded sample data
 
 ## 9. Database connection (Airtable)
 
-Status: **built, not yet switched on**. `js/config.js` has no API address, so
-the live site still runs in demo mode on the sample data of 5.2. Section 9.8
-lists what turns it on.
+Status: **switched on**. `js/config.js` points the live site at the Worker
+`https://bakery-dashboard.nabih-abuabid.workers.dev`. Section 9.8 lists the
+setup, for reference or a fresh install.
 
 ### 9.1 Goal
 
