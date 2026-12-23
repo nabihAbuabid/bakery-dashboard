@@ -95,3 +95,38 @@ test('a rejected Airtable request shows its status and code', async () => {
   assert.equal(res.status, 502);
   assert.equal(res.data.error, 'Could not reach the database (Airtable 401 AUTHENTICATION_REQUIRED).');
 });
+
+test('the currency list needs a session and keeps the Fixer key on the server', async () => {
+  const fixerEnv = { ...env, FIXER_API_KEY: 'fixer-test-key' };
+  const token = await signIn();
+  const get = async (e, t = token) => {
+    const res = await worker.fetch(new Request('https://api.example/api/symbols', { headers: { Authorization: `Bearer ${t}` } }), e);
+    return { status: res.status, text: await res.text() };
+  };
+  const asked = [];
+  let reply = { success: false, error: { code: 101, type: 'invalid_access_key' } };
+  globalThis.fetch = async (url, init) => {
+    if (!String(url).startsWith('https://data.fixer.io/')) return airtable.fetch(url, init);
+    asked.push(String(url));
+    return Response.json(reply);
+  };
+  try {
+    assert.equal((await get(fixerEnv, 'a.b')).status, 401);
+    assert.match((await get(env)).text, /Missing: FIXER_API_KEY/);
+    assert.equal(asked.length, 0);
+
+    const refused = await get(fixerEnv);
+    assert.equal(refused.status, 502);
+    assert.match(refused.text, /code 101/);
+    assert.doesNotMatch(refused.text, /fixer-test-key/);
+
+    reply = { success: true, symbols: { USD: 'United States Dollar', EUR: 'Euro' } };
+    const ok = await get(fixerEnv);
+    assert.deepEqual(JSON.parse(ok.text), [{ code: 'EUR', name: 'Euro' }, { code: 'USD', name: 'United States Dollar' }]);
+    assert.equal(asked[1], 'https://data.fixer.io/api/symbols?access_key=fixer-test-key');
+    await get(fixerEnv);
+    assert.equal(asked.length, 2, 'the list is cached');
+  } finally {
+    globalThis.fetch = airtable.fetch;
+  }
+});

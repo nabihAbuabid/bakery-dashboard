@@ -13,12 +13,15 @@
     D.prepare = async () => {};
     D.refresh = () => {};
     D.activeProducts = () => D.PRODUCTS;
+    D.currencies = async () => { throw new Error('The currency list needs the database connection.'); };
     return;
   }
 
   const SESSION_KEY = 'bakery-dashboard.session.v1';
   const salesByDay = new Map();
   let todayLoadedAt = 0;
+  // The currency list is kept for a day to spare the Fixer request limit.
+  const SYMBOLS_KEY = 'bakery-dashboard.currencies.v1';
 
   function readSession() {
     try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch (e) { return null; }
@@ -95,6 +98,17 @@
         if (missing.some(d => D.dayKey(d) === todayKey)) todayLoadedAt = Date.now();
       }
       setProducts(await products);
+    },
+
+    async currencies() {
+      if (!session) { const err = new Error('Please sign in.'); err.status = 401; throw err; }
+      try {
+        const saved = JSON.parse(localStorage.getItem(SYMBOLS_KEY));
+        if (saved && Date.now() - saved.at < 86400000) return saved.list;
+      } catch (e) { /* blocked or damaged: ask the server */ }
+      const list = await api('/api/symbols');
+      try { localStorage.setItem(SYMBOLS_KEY, JSON.stringify({ at: Date.now(), list })); } catch (e) { /* blocked */ }
+      return list;
     },
 
     refresh() { salesByDay.delete(D.dayKey(new Date())); },

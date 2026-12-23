@@ -49,6 +49,11 @@
     productRows: $('#product-rows'),
     productsNone: $('#products-none'),
     exportButton: $('.action-bar [data-action="export"]'),
+    currencies: $('#state-currencies'),
+    currenciesSummary: $('#currencies-summary'),
+    currencySearch: $('#currency-search'),
+    currencyRows: $('#currency-rows'),
+    currenciesNone: $('#currencies-none'),
   };
 
   // Chart series colors, in the fixed order from the spec (as CSS classes).
@@ -61,8 +66,8 @@
 
   let selected = startOfDay(new Date());
 
-  // Which screen is open: the sales dashboard or the product list (#products).
-  const viewFromHash = () => (location.hash === '#products' ? 'products' : 'sales');
+  // Which screen is open: sales, #products or #currencies.
+  const viewFromHash = () => ({ '#products': 'products', '#currencies': 'currencies' }[location.hash] || 'sales');
   let view = viewFromHash();
 
   /* ---------- Embedding: keep buttons clear of a host's bottom bar ---------- */
@@ -118,7 +123,7 @@
 
   /* ---------- State switching ---------- */
   function show(state) {
-    for (const k of ['loading', 'login', 'empty', 'error', 'ready', 'products']) els[k].hidden = k !== state;
+    for (const k of ['loading', 'login', 'empty', 'error', 'ready', 'products', 'currencies']) els[k].hidden = k !== state;
     document.body.classList.toggle('signed-out', state === 'login');
     els.signOut.hidden = !D.remote || state === 'login';
     els.main.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
@@ -127,6 +132,7 @@
   let loadId = 0;
   function load({ delay = 350 } = {}) {
     const id = ++loadId;
+    if (view === 'currencies') { loadCurrencies(id); return; }
     show('loading');
     const wait = reduceMotion || D.remote ? 0 : delay;
     window.setTimeout(async () => {
@@ -148,7 +154,8 @@
   /* ---------- Rendering ---------- */
   function showView() {
     document.body.classList.toggle('view-products', view === 'products');
-    els.exportButton.hidden = view === 'products';
+    document.body.classList.toggle('view-currencies', view === 'currencies');
+    els.exportButton.hidden = view !== 'sales';
     for (const tab of document.querySelectorAll('.view-tab')) {
       if (tab.dataset.view === view) tab.setAttribute('aria-current', 'page');
       else tab.removeAttribute('aria-current');
@@ -401,6 +408,47 @@
     }));
   }
 
+  /* ---------- Currency symbols ---------- */
+  let currencies = [];
+
+  // Fixer gives codes and names; the browser knows the symbol for most codes.
+  function currencySymbol(code) {
+    try {
+      const parts = new Intl.NumberFormat('en-US', { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol' }).formatToParts(0);
+      return parts.find(p => p.type === 'currency').value;
+    } catch (e) { return code; }
+  }
+
+  async function loadCurrencies(id) {
+    show('loading');
+    try {
+      const list = await D.currencies();
+      if (id !== loadId) return;
+      currencies = list.map(c => ({ ...c, symbol: currencySymbol(c.code) }));
+      renderCurrencies();
+    } catch (err) {
+      if (id !== loadId) return;
+      if (err.status === 401) { show('login'); return; }
+      currencies = [];
+      els.currencyRows.replaceChildren();
+      els.currenciesNone.hidden = true;
+      els.currenciesSummary.textContent = `Couldn't load the currency list. ${err.message}`;
+    }
+    show('currencies');
+  }
+
+  function renderCurrencies() {
+    const query = els.currencySearch.value.trim().toLowerCase();
+    const rows = currencies.filter(c => !query || `${c.code} ${c.name}`.toLowerCase().includes(query));
+    els.currenciesSummary.textContent = `${currencies.length} currencies, from Fixer.`;
+    els.currenciesNone.hidden = rows.length > 0 || !currencies.length;
+    els.currencyRows.replaceChildren(...rows.map(c => el('tr', {}, [
+      el('th', { scope: 'row' }, el('span', { class: 'product-name', text: c.name })),
+      el('td', { 'data-label': 'Code', text: c.code }),
+      el('td', { 'data-label': 'Symbol', text: c.symbol }),
+    ])));
+  }
+
   /* ---------- Toast ---------- */
   let toastTimer;
   function toast(msg) {
@@ -554,6 +602,7 @@
   // Filtering works on the products already loaded.
   els.productSearch.addEventListener('input', () => renderProducts());
   els.productCategory.addEventListener('change', () => renderProducts());
+  els.currencySearch.addEventListener('input', () => { if (currencies.length) renderCurrencies(); });
   window.addEventListener('hashchange', () => {
     view = viewFromHash();
     showView();
